@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            color: #4facfe;
+            border-bottom-color: #4facfe;
+        }
+
+        .tab:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .upload-area.dragover {
+            border-color: #4facfe;
+            background: #f0f8ff;
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .upload-area h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .results h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .result-item .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .result-item .label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .image-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .image-card .info {
+            padding: 15px;
+        }
+
+        .image-card .variant {
+            background: #4facfe;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .image-card .dimensions {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card .image {
+            width: 100%;
+            height: 200px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .product-card .content {
+            padding: 20px;
+        }
+
+        .product-card .sku {
+            color: #4facfe;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .product-card .name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .product-card .price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-list {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .error-list ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .error-list li {
+            margin: 5px 0;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            text-align: right;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Image Grid Styles */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .image-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .image-info {
+            padding: 10px;
+        }
+
+        .image-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .image-info p:first-child {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .image-info p:last-child {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Product Management System</h1>
+            <p>Bulk CSV Import & Drag-and-Drop Image Upload</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('csv')">CSV Import</div>
+                <div class="tab" onclick="showTab('images')">Image Upload</div>
+                <div class="tab" onclick="showTab('products')">Products</div>
+            </div>
+
+            <!-- CSV Import Tab -->
+            <div id="csv" class="tab-content active">
+                <h2>CSV Import</h2>
+                <p>Upload a CSV file to import products in bulk. The system will upsert products based on SKU.</p>
+                
+                <div class="upload-area" id="csvUploadArea">
+                    <i>📄</i>
+                    <h3>Drop your CSV file here</h3>
+                    <p>or click to browse files</p>
+                    <input type="file" id="csvFile" class="file-input" accept=".csv,.txt">
+                    <button class="btn" onclick="document.getElementById('csvFile').click()">Choose File</button>
+                </div>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <button class="btn btn-secondary" onclick="downloadSample()">Download Sample CSV</button>
+                    <button class="btn btn-secondary" onclick="validateCsv()" id="validateBtn" disabled>Validate CSV</button>
+                    <button class="btn" onclick="importCsv()" id="importBtn" disabled>Import CSV</button>
+                </div>
+
+                <div class="loading" id="csvLoading">
+                    <div class="spinner"></div>
+                    <p>Processing CSV file...</p>
+                </div>
+
+                <div id="csvResults" class="results" style="display: none;">
+                    <h4>Import Results</h4>
+                    <div class="results-grid" id="csvResultsGrid"></div>
+                    <div id="csvErrors" class="error-list" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Image Upload Tab -->
+            <div id="images" class="tab-content">
+                <h2>Image Upload</h2>
+                <p>Upload images with chunked/resumable upload and automatic variant generation.</p>
+                
+                <div class="upload-area" id="imageUploadArea">
+                    <i>🖼️</i>
+                    <h3>Drop your images here</h3>
+                    <p>or click to browse files</p>
+                    <input type="file" id="imageFile" class="file-input" accept="image/*" multiple>
+                    <button class="btn" onclick="document.getElementById('imageFile').click()">Choose Images</button>
+                </div>
+
+                <div class="loading" id="imageLoading">
+                    <div class="spinner"></div>
+                    <p>Processing images...</p>
+                </div>
+
+                <div id="imageProgress" style="display: none;">
+                    <h4>Upload Progress</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p id="progressText">0%</p>
+                </div>
+
+                <div id="imageResults" class="image-preview"></div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="products" class="tab-content">
+                <h2>Products</h2>
+                <p>View and manage your products.</p>
+                
+                <div style="text-align: center; margin: 20px 0;">
+                    <button class="btn" onclick="loadProducts()">Load Products</button>
+                </div>
+
+                <div class="loading" id="productsLoading">
+                    <div class="spinner"></div>
+                    <p>Loading products...</p>
+                </div>
+
+                <div id="productsList" class="products-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUploadId = null;
+        let currentFile = null;
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // CSV Import functionality
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            currentFile = e.target.files[0];
+            if (currentFile) {
+                document.getElementById('validateBtn').disabled = false;
+                document.getElementById('importBtn').disabled = false;
+                showStatus('File selected: ' + currentFile.name, 'info');
+            }
+        });
+
+        // Drag and drop for CSV
+        const csvUploadArea = document.getElementById('csvUploadArea');
+        csvUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            csvUploadArea.classList.add('dragover');
+        });
+
+        csvUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            csvUploadArea.classList.remove('dragover');
+        });
+
+        csvUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            csvUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('csvFile').files = files;
+                currentFile = files[0];
+                document.getElementById('validateBtn').disabled = false;
+                document.getElementById('importBtn').disabled = false;
+                showStatus('File selected: ' + currentFile.name, 'info');
+            }
+        });
+
+        // Image upload drag and drop
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        imageUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            imageUploadArea.classList.add('dragover');
+        });
+
+        imageUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            imageUploadArea.classList.remove('dragover');
+        });
+
+        imageUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            imageUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('imageFile').files = files;
+                uploadImages(Array.from(files));
+            }
+        });
+
+        document.getElementById('imageFile').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                uploadImages(Array.from(e.target.files));
+            }
+        });
+
+        // API calls
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch('/api' + url, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Request failed');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                showStatus('Error: ' + error.message, 'error');
+                throw error;
+            }
+        }
+
+        function showStatus(message, type = 'info') {
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            
+            // Remove existing status messages
+            document.querySelectorAll('.status').forEach(s => s.remove());
+            
+            // Add new status
+            document.querySelector('.content').insertBefore(status, document.querySelector('.tabs').nextSibling);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => status.remove(), 5000);
+        }
+
+        async function downloadSample() {
+            try {
+                const response = await fetch('/api/csv/download-sample');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sample_products.csv';
+                a.click();
+                window.URL.revokeObjectURL(url);
+                showStatus('Sample CSV downloaded', 'success');
+            } catch (error) {
+                showStatus('Error downloading sample: ' + error.message, 'error');
+            }
+        }
+
+        async function validateCsv() {
+            if (!currentFile) return;
+
+            const formData = new FormData();
+            formData.append('csv_file', currentFile);
+
+            document.getElementById('csvLoading').style.display = 'block';
+
+            try {
+                const result = await apiCall('/csv/validate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                document.getElementById('csvLoading').style.display = 'none';
+                showValidationResults(result.validation_results);
+                showStatus('CSV validation completed', 'success');
+            } catch (error) {
+                document.getElementById('csvLoading').style.display = 'none';
+            }
+        }
+
+        async function importCsv() {
+            if (!currentFile) return;
+
+            const formData = new FormData();
+            formData.append('csv_file', currentFile);
+
+            document.getElementById('csvLoading').style.display = 'block';
+
+            try {
+                const result = await apiCall('/csv/import', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                document.getElementById('csvLoading').style.display = 'none';
+                showImportResults(result.results);
+                showStatus('CSV import completed', 'success');
+            } catch (error) {
+                document.getElementById('csvLoading').style.display = 'none';
+            }
+        }
+
+        function showValidationResults(results) {
+            const resultsDiv = document.getElementById('csvResults');
+            const grid = document.getElementById('csvResultsGrid');
+            
+            grid.innerHTML = `
+                <div class="result-item">
+                    <div class="number">${results.total_rows}</div>
+                    <div class="label">Total Rows</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.valid_rows}</div>
+                    <div class="label">Valid Rows</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.invalid_rows}</div>
+                    <div class="label">Invalid Rows</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.duplicate_rows}</div>
+                    <div class="label">Duplicate Rows</div>
+                </div>
+            `;
+
+            if (results.errors && results.errors.length > 0) {
+                const errorsDiv = document.getElementById('csvErrors');
+                errorsDiv.innerHTML = `
+                    <h4>Errors:</h4>
+                    <ul>
+                        ${results.errors.map(error => `<li>${error}</li>`).join('')}
+                    </ul>
+                `;
+                errorsDiv.style.display = 'block';
+            }
+
+            resultsDiv.style.display = 'block';
+        }
+
+        function showImportResults(results) {
+            const resultsDiv = document.getElementById('csvResults');
+            const grid = document.getElementById('csvResultsGrid');
+            
+            grid.innerHTML = `
+                <div class="result-item">
+                    <div class="number">${results.total}</div>
+                    <div class="label">Total Rows</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.imported}</div>
+                    <div class="label">Imported</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.updated}</div>
+                    <div class="label">Updated</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.invalid}</div>
+                    <div class="label">Invalid</div>
+                </div>
+                <div class="result-item">
+                    <div class="number">${results.duplicates}</div>
+                    <div class="label">Duplicates</div>
+                </div>
+            `;
+
+            if (results.errors && results.errors.length > 0) {
+                const errorsDiv = document.getElementById('csvErrors');
+                errorsDiv.innerHTML = `
+                    <h4>Errors:</h4>
+                    <ul>
+                        ${results.errors.map(error => `<li>${error}</li>`).join('')}
+                    </ul>
+                `;
+                errorsDiv.style.display = 'block';
+            }
+
+            resultsDiv.style.display = 'block';
+        }
+
+        async function uploadImages(files) {
+            for (const file of files) {
+                await uploadSingleImage(file);
+            }
+        }
+
+        async function uploadSingleImage(file) {
+            try {
+                // Validate image first
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const validation = await apiCall('/images/validate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!validation.valid) {
+                    showStatus('Invalid image: ' + validation.errors.join(', '), 'error');
+                    return;
+                }
+
+                // Initialize upload
+                const initResult = await apiCall('/images/initialize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        filename: file.name,
+                        file_size: file.size,
+                        mime_type: file.type,
+                        checksum: await calculateChecksum(file)
+                    })
+                });
+
+                currentUploadId = initResult.upload_id;
+                document.getElementById('imageProgress').style.display = 'block';
+
+                // Upload chunks
+                const chunkSize = initResult.chunk_size;
+                const totalChunks = initResult.total_chunks;
+
+                for (let i = 0; i < totalChunks; i++) {
+                    const start = i * chunkSize;
+                    const end = Math.min(start + chunkSize, file.size);
+                    const chunk = file.slice(start, end);
+                    const chunkChecksum = await calculateChecksum(chunk);
+
+                    const chunkFormData = new FormData();
+                    chunkFormData.append('upload_id', currentUploadId);
+                    chunkFormData.append('chunk_number', i);
+                    chunkFormData.append('chunk_data', chunk);
+                    chunkFormData.append('chunk_checksum', chunkChecksum);
+
+                    await apiCall('/images/upload-chunk', {
+                        method: 'POST',
+                        body: chunkFormData
+                    });
+
+                    const progress = Math.round(((i + 1) / totalChunks) * 100);
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('progressText').textContent = progress + '%';
+                }
+
+                // Complete upload
+                const completeResult = await apiCall('/images/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        upload_id: currentUploadId
+                    })
+                });
+
+                document.getElementById('imageProgress').style.display = 'none';
+                showImageResults(completeResult.images);
+                showStatus('Image uploaded and processed successfully', 'success');
+
+            } catch (error) {
+                document.getElementById('imageProgress').style.display = 'none';
+                showStatus('Image upload failed: ' + error.message, 'error');
+            }
+        }
+
+        function calculateChecksum(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const arrayBuffer = e.target.result;
+                    const hashBuffer = crypto.subtle.digest('SHA-256', arrayBuffer);
+                    hashBuffer.then(hash => {
+                        const hashArray = Array.from(new Uint8Array(hash));
+                        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                        resolve(hashHex);
+                    });
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function showImageResults(images) {
+            const resultsDiv = document.getElementById('imageResults');
+            
+            images.forEach(image => {
+                const imageCard = document.createElement('div');
+                imageCard.className = 'image-card';
+                imageCard.innerHTML = `
+                    <img src="/storage/${image.file_path}" alt="${image.filename}">
+                    <div class="info">
+                        <span class="variant">${image.variant}</span>
+                        <div class="dimensions">${image.dimensions}</div>
+                    </div>
+                `;
+                resultsDiv.appendChild(imageCard);
+            });
+        }
+
+        async function loadProducts() {
+            document.getElementById('productsLoading').style.display = 'block';
+            
+            try {
+                const products = await apiCall('/products');
+                showProducts(products.data);
+                document.getElementById('productsLoading').style.display = 'none';
+            } catch (error) {
+                document.getElementById('productsLoading').style.display = 'none';
+            }
+        }
+
+        function showProducts(products) {
+            const productsDiv = document.getElementById('productsList');
+            productsDiv.innerHTML = '';
+
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                
+                const imageHtml = product.primary_image 
+                    ? `<img src="/storage/${product.primary_image.file_path}" alt="${product.name}">`
+                    : '<div class="image">No Image</div>';
+
+                productCard.innerHTML = `
+                    <div class="image">${imageHtml}</div>
+                    <div class="content">
+                        <div class="sku">${product.sku}</div>
+                        <div class="name">${product.name}</div>
+                        <div class="price">Rs ${product.price}</div>
+                        <button class="btn btn-small" onclick="showLinkImageModal(${product.id}, '${product.name}')">Link Image</button>
+                    </div>
+                `;
+                productsDiv.appendChild(productCard);
+            });
+        }
+
+        // Image linking functionality
+        let availableImages = [];
+
+        async function showLinkImageModal(productId, productName) {
+            // Load available images
+            try {
+                const response = await apiCall('/images/history');
+                availableImages = response.data || [];
+                
+                // Show modal
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Link Image to ${productName}</h3>
+                            <span class="close" onclick="closeModal()">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <p>Select an image to link to this product:</p>
+                            <div id="availableImages" class="image-grid"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Display available images
+                const imagesDiv = document.getElementById('availableImages');
+                imagesDiv.innerHTML = '';
+                
+                if (availableImages.length === 0) {
+                    imagesDiv.innerHTML = '<p>No images available. Please upload some images first.</p>';
+                } else {
+                    availableImages.forEach(upload => {
+                        const imageDiv = document.createElement('div');
+                        imageDiv.className = 'image-item';
+                        
+                        // Find the original image
+                        const originalImage = upload.images?.find(img => img.variant === 'original');
+                        if (originalImage) {
+                            imageDiv.innerHTML = `
+                                <img src="/storage/${originalImage.file_path}" alt="${upload.original_filename}">
+                                <div class="image-info">
+                                    <p><strong>${upload.original_filename}</strong></p>
+                                    <p>Size: ${(upload.file_size / 1024).toFixed(1)} KB</p>
+                                    <button class="btn btn-small" onclick="linkImageToProduct(${productId}, '${upload.upload_id}')">Link This Image</button>
+                                </div>
+                            `;
+                        }
+                        imagesDiv.appendChild(imageDiv);
+                    });
+                }
+            } catch (error) {
+                alert('Error loading images: ' + error.message);
+            }
+        }
+
+        async function linkImageToProduct(productId, uploadId) {
+            try {
+                const response = await apiCall(`/products/${productId}/link-image`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        upload_id: uploadId,
+                        set_as_primary: true
+                    })
+                });
+                
+                alert('Image linked successfully!');
+                closeModal();
+                loadProducts(); // Refresh the products list
+            } catch (error) {
+                alert('Error linking image: ' + error.message);
+            }
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+    </script>
+</body>
+</html>
