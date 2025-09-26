@@ -16,7 +16,7 @@ use App\Http\Controllers\Api\ImageUploadController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-
+ 
 // Product routes
 Route::apiResource('products', ProductController::class);
 Route::post('products/{product}/set-primary-image', [ProductController::class, 'setPrimaryImage']);
